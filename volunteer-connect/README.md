@@ -211,12 +211,4 @@ The application will be available at:
 - Input validation
 - Duplicate signup prevention
 
-## 👨‍💻 Author
 
-**Archie Sanjeeva**
-
-IT2830 Final Project
-
-## 📄 License
-
-This project is for educational purposes.
