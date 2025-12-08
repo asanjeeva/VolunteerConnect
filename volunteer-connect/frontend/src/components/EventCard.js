@@ -1,59 +1,43 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { formatDate, truncateText } from '../utils/formatters';
+import { SPOT_THRESHOLDS } from '../utils/constants';
 
-const EventCard = ({ event }) => {
-  const formatDate = (date) => {
-    return new Date(date).toLocaleDateString('en-US', {
-      weekday: 'short',
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric'
-    });
-  };
+function getSpotsBadgeClass(spotsAvailable) {
+  if (spotsAvailable === SPOT_THRESHOLDS.EMPTY) return 'spots-badge full';
+  if (spotsAvailable <= SPOT_THRESHOLDS.LOW) return 'spots-badge low';
+  return 'spots-badge';
+}
 
-  const getSpotsClass = () => {
-    if (event.spotsAvailable === 0) return 'spots-badge full';
-    if (event.spotsAvailable <= 5) return 'spots-badge low';
-    return 'spots-badge';
-  };
+function getSpotsLabel(spotsAvailable) {
+  if (spotsAvailable === SPOT_THRESHOLDS.EMPTY) return 'Full';
+  return `${spotsAvailable} spots left`;
+}
 
-  const truncateText = (text, maxLength) => {
-    if (text.length <= maxLength) return text;
-    return text.substring(0, maxLength) + '...';
-  };
+function EventCard({ event }) {
+  const spotsClass = getSpotsBadgeClass(event.spotsAvailable);
+  const spotsLabel = getSpotsLabel(event.spotsAvailable);
 
   return (
     <div className="card event-card">
       <div className="card-body">
         <span className="event-type-badge">{event.volunteerType}</span>
-        
+
         <h3 className="event-title">{event.title}</h3>
-        
+
         <div className="event-meta">
-          <div className="event-meta-item">
-            📅 {formatDate(event.date)}
-          </div>
-          <div className="event-meta-item">
-            ⏰ {event.startTime} - {event.endTime}
-          </div>
-          <div className="event-meta-item">
-            📍 {event.location.city}, {event.location.state}
-          </div>
-          <div className="event-meta-item">
-            ⏱️ {event.hoursNeeded} hours commitment
-          </div>
+          <div className="event-meta-item">{formatDate(event.date)}</div>
+          <div className="event-meta-item">{event.startTime} - {event.endTime}</div>
+          <div className="event-meta-item">{event.location.city}, {event.location.state}</div>
+          <div className="event-meta-item">{event.hoursNeeded} hours commitment</div>
         </div>
-        
+
         <p className="event-description">
           {truncateText(event.description, 150)}
         </p>
-        
+
         <div className="event-footer">
-          <span className={getSpotsClass()}>
-            {event.spotsAvailable === 0 
-              ? '❌ Full' 
-              : `✓ ${event.spotsAvailable} spots left`}
-          </span>
+          <span className={spotsClass}>{spotsLabel}</span>
           <Link to={`/events/${event._id}`} className="btn btn-primary btn-sm">
             View Details
           </Link>
@@ -61,6 +45,6 @@ const EventCard = ({ event }) => {
       </div>
     </div>
   );
-};
+}
 
 export default EventCard;

@@ -1,44 +1,45 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { ROUTES } from '../utils/constants';
 
-const Login = () => {
+const INITIAL_FORM = { email: '', password: '' };
+
+function getErrorMessage(error) {
+  return error.response?.data?.message || 'Failed to login. Please try again.';
+}
+
+function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useAuth();
-  
-  const [formData, setFormData] = useState({
-    email: '',
-    password: ''
-  });
+
+  const [formData, setFormData] = useState(INITIAL_FORM);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const from = location.state?.from || '/';
+  const redirectTo = location.state?.from || ROUTES.HOME;
 
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
+  function handleChange(e) {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
     setError('');
-  };
+  }
 
-  const handleSubmit = async (e) => {
+  async function handleSubmit(e) {
     e.preventDefault();
     setLoading(true);
     setError('');
 
     try {
       await login(formData.email, formData.password);
-      navigate(from, { replace: true });
-    } catch (error) {
-      const errorMsg = error.response?.data?.message || 'Failed to login. Please try again.';
-      setError(errorMsg);
+      navigate(redirectTo, { replace: true });
+    } catch (err) {
+      setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   return (
     <div className="auth-container">
@@ -49,11 +50,7 @@ const Login = () => {
             <p>Sign in to continue to VolunteerConnect</p>
           </div>
 
-          {error && (
-            <div className="alert alert-error">
-              {error}
-            </div>
-          )}
+          {error && <div className="alert alert-error">{error}</div>}
 
           <form onSubmit={handleSubmit}>
             <div className="form-group">
@@ -82,23 +79,18 @@ const Login = () => {
               />
             </div>
 
-            <button
-              type="submit"
-              className="btn btn-primary"
-              style={{ width: '100%', padding: '0.875rem' }}
-              disabled={loading}
-            >
+            <button type="submit" className="btn btn-primary btn-full" disabled={loading}>
               {loading ? 'Signing in...' : 'Sign In'}
             </button>
           </form>
 
           <div className="auth-footer">
-            Don't have an account? <Link to="/register">Sign up</Link>
+            Don't have an account? <Link to={ROUTES.REGISTER}>Sign up</Link>
           </div>
         </div>
       </div>
     </div>
   );
-};
+}
 
 export default Login;

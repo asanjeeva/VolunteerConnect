@@ -1,57 +1,60 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { ROUTES } from '../utils/constants';
 
-const Register = () => {
+const INITIAL_FORM = { name: '', email: '', password: '', confirmPassword: '' };
+const MIN_PASSWORD_LENGTH = 6;
+
+function validateForm(formData) {
+  if (formData.password !== formData.confirmPassword) {
+    return 'Passwords do not match';
+  }
+  if (formData.password.length < MIN_PASSWORD_LENGTH) {
+    return `Password must be at least ${MIN_PASSWORD_LENGTH} characters`;
+  }
+  return null;
+}
+
+function getErrorMessage(error) {
+  return error.response?.data?.message || 'Failed to register. Please try again.';
+}
+
+function Register() {
   const navigate = useNavigate();
   const { register } = useAuth();
-  
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    password: '',
-    confirmPassword: ''
-  });
+
+  const [formData, setFormData] = useState(INITIAL_FORM);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
+  function handleChange(e) {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
     setError('');
-  };
+  }
 
-  const handleSubmit = async (e) => {
+  async function handleSubmit(e) {
     e.preventDefault();
-    setLoading(true);
     setError('');
 
-    // Validate passwords match
-    if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match');
-      setLoading(false);
+    const validationError = validateForm(formData);
+    if (validationError) {
+      setError(validationError);
       return;
     }
 
-    // Validate password length
-    if (formData.password.length < 6) {
-      setError('Password must be at least 6 characters');
-      setLoading(false);
-      return;
-    }
+    setLoading(true);
 
     try {
       await register(formData.name, formData.email, formData.password);
-      navigate('/');
-    } catch (error) {
-      const errorMsg = error.response?.data?.message || 'Failed to register. Please try again.';
-      setError(errorMsg);
+      navigate(ROUTES.HOME);
+    } catch (err) {
+      setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   return (
     <div className="auth-container">
@@ -62,11 +65,7 @@ const Register = () => {
             <p>Join VolunteerConnect and start making a difference</p>
           </div>
 
-          {error && (
-            <div className="alert alert-error">
-              {error}
-            </div>
-          )}
+          {error && <div className="alert alert-error">{error}</div>}
 
           <form onSubmit={handleSubmit}>
             <div className="form-group">
@@ -105,7 +104,7 @@ const Register = () => {
                 value={formData.password}
                 onChange={handleChange}
                 required
-                minLength={6}
+                minLength={MIN_PASSWORD_LENGTH}
               />
             </div>
 
@@ -122,23 +121,18 @@ const Register = () => {
               />
             </div>
 
-            <button
-              type="submit"
-              className="btn btn-primary"
-              style={{ width: '100%', padding: '0.875rem' }}
-              disabled={loading}
-            >
+            <button type="submit" className="btn btn-primary btn-full" disabled={loading}>
               {loading ? 'Creating Account...' : 'Create Account'}
             </button>
           </form>
 
           <div className="auth-footer">
-            Already have an account? <Link to="/login">Sign in</Link>
+            Already have an account? <Link to={ROUTES.LOGIN}>Sign in</Link>
           </div>
         </div>
       </div>
     </div>
   );
-};
+}
 
 export default Register;

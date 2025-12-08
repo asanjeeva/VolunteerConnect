@@ -1,64 +1,58 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { ROUTES } from '../utils/constants';
 
-const Navbar = () => {
+function getFirstName(name) {
+  if (!name) return '';
+  return name.split(' ')[0];
+}
+
+function Navbar() {
   const { user, logout, isAuthenticated } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
-  const handleLogout = () => {
+  function handleLogout() {
     logout();
-    navigate('/');
-  };
+    navigate(ROUTES.HOME);
+  }
 
-  const isActive = (path) => location.pathname === path ? 'nav-link active' : 'nav-link';
+  function getLinkClass(path) {
+    return location.pathname === path ? 'nav-link active' : 'nav-link';
+  }
 
   return (
     <nav className="navbar">
       <div className="container">
-        <Link to="/" className="navbar-brand">
-          🤝 VolunteerConnect
+        <Link to={ROUTES.HOME} className="navbar-brand">
+          VolunteerConnect
         </Link>
-        
+
         <div className="nav-links">
-          <Link to="/" className={isActive('/')}>
-            Home
-          </Link>
-          <Link to="/events" className={isActive('/events')}>
-            Events
-          </Link>
-          
+          <Link to={ROUTES.HOME} className={getLinkClass(ROUTES.HOME)}>Home</Link>
+          <Link to={ROUTES.EVENTS} className={getLinkClass(ROUTES.EVENTS)}>Events</Link>
+
           {isAuthenticated ? (
             <>
-              <Link to="/my-signups" className={isActive('/my-signups')}>
+              <Link to={ROUTES.MY_SIGNUPS} className={getLinkClass(ROUTES.MY_SIGNUPS)}>
                 My Signups
               </Link>
-              <span className="nav-link" style={{ opacity: 0.8 }}>
-                Hi, {user?.name?.split(' ')[0]}
-              </span>
-              <button 
-                onClick={handleLogout} 
-                className="btn btn-secondary btn-sm"
-                style={{ marginLeft: '0.5rem' }}
-              >
+              <span className="nav-link nav-greeting">Hi, {getFirstName(user?.name)}</span>
+              <button onClick={handleLogout} className="btn btn-secondary btn-sm nav-logout">
                 Logout
               </button>
             </>
           ) : (
             <>
-              <Link to="/login" className={isActive('/login')}>
-                Login
-              </Link>
-              <Link to="/register" className="btn btn-secondary btn-sm">
-                Sign Up
-              </Link>
+              <Link to={ROUTES.LOGIN} className={getLinkClass(ROUTES.LOGIN)}>Login</Link>
+              <Link to={ROUTES.REGISTER} className="btn btn-secondary btn-sm">Sign Up</Link>
             </>
           )}
         </div>
       </div>
     </nav>
   );
-};
+}
 
 export default Navbar;
